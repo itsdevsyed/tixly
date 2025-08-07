@@ -1,0 +1,16 @@
+{
+  "name": "@tixly/prisma",
+  "version": "1.0.0",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "generate": "prisma generate",
+    "studio": "prisma studio",
+    "build": "tsc -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@prisma/client": "6.13.0",
+    "prisma": "^6.13.0",
+    "typescript": "^5.3.3"
+  }
+}

@@ -1,0 +1,8 @@
+// tixly/tsconfig.json
+{
+  "files": [],
+  "references": [
+    { "path": "packages/prisma" },
+    { "path": "apps/api" }
+  ]
+}

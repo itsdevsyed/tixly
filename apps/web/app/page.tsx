@@ -111,6 +111,9 @@ export default function Page() {
           </Card>
         ))}
       </div>
+      <div className="bg-amber-600 shadow-2xl ">
+        this is the heading that it working or nto ok
+      </div>
     </main>
   );
 }

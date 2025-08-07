@@ -1,0 +1,124 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "./generated/client"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Theatre {
+  id        String   @id @default(uuid())
+  name      String
+  location  String
+  screens   Screen[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Screen {
+  id        String   @id @default(uuid())
+  name      String
+  theatreId String
+  theatre   Theatre  @relation(fields: [theatreId], references: [id])
+  seats     Seat[]
+  shows     Show[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Seat {
+  id         String       @id @default(uuid())
+  screenId   String
+  screen     Screen       @relation(fields: [screenId], references: [id])
+  BookedSeat BookedSeat[]
+  row        String // e.g., "A"
+  number     Int // e.g., 5
+  type       SeatType // e.g., REGULAR, PREMIUM
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
+}
+
+model Show {
+  id        String    @id @default(uuid())
+  movieId   String
+  screenId  String
+  screen    Screen    @relation(fields: [screenId], references: [id])
+  movie     Movie     @relation(fields: [movieId], references: [id])
+  startTime DateTime
+  endTime   DateTime
+  bookings  Booking[]
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+}
+
+model Movie {
+  id        String   @id @default(uuid())
+  title     String
+  language  String
+  duration  Int // in minutes
+  shows     Show[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Booking {
+  id          String        @id @default(uuid())
+  showId      String
+  userId      String
+  show        Show          @relation(fields: [showId], references: [id])
+  user        User          @relation(fields: [userId], references: [id])
+  bookedSeats BookedSeat[]
+  status      BookingStatus
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+}
+
+model BookedSeat {
+  id        String  @id @default(uuid())
+  bookingId String
+  seatId    String
+  booking   Booking @relation(fields: [bookingId], references: [id])
+  seat      Seat    @relation(fields: [seatId], references: [id])
+}
+
+model User {
+  id       String    @id @default(uuid())
+  phone    String    @unique
+  name     String?
+  bookings Booking[]
+  otps     OTP[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model OTP {
+  id        String   @id @default(cuid())
+  phone     String
+  code      String
+  createdAt DateTime @default(now())
+  expiresAt DateTime
+
+  userId String?
+  user   User?   @relation(fields: [userId], references: [id])
+}
+
+enum SeatType {
+  REGULAR
+  PREMIUM
+  RECLINER
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+}
